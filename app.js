@@ -1,8 +1,8 @@
 const storeKey = "pos-tienda-v1";
 
 const supabaseRemote = {
-  url: "https://ayouaplqvzpzlohgygrl.supabase.co",
-  key: "sb_publishable_K0E20i4l_IA7L7-v_B7REw_LsW6DuLR",
+  url: "https://bdepsmxeidsxqbirynbd.supabase.co",
+  key: "sb_publishable_xPXGbHLP2wpnxe3J4faTDA_swr9nLDI",
   table: "pos_app_state",
   rowId: "main",
 };
@@ -6483,9 +6483,34 @@ els.seedData.addEventListener("click", async () => {
   const savedLogo = state.warehouseLogoData;
   const savedExpenseConcepts = cloneData(state.expenseConcepts || []);
   state = {
-    // Sin productos de ejemplo: Tiago agrega su inventario después del
-    // conteo físico (cambio 9 dic 2026, a pedido de Antoni).
-    products: [],
+    products: [
+      {
+        id: uid(),
+        name: "Playera deportiva",
+        sku: "ROPA-001",
+        category: "Ropa",
+        variantGroups: [
+          { id: uid(), name: "Talla", options: ["S", "M", "L", "XL", "XXL"] },
+          { id: uid(), name: "Color", options: ["Blanca", "Negra", "Azul"] },
+        ],
+        variantItems: makeVariantCombinations([
+          { name: "Talla", options: ["S", "M", "L", "XL", "XXL"] },
+          { name: "Color", options: ["Blanca", "Negra", "Azul"] },
+        ]).map((selections, index) => ({
+          id: uid(),
+          key: comboKeyFromSelections(selections),
+          selections,
+          sku: makeDefaultSku("ROPA-001", selections, index),
+          stock: 2,
+        })),
+        imageData: "",
+        cost: 80,
+        price: 150,
+        stock: null,
+      },
+      { id: uid(), name: "Coca-Cola 600 ml", sku: "BEB-001", category: "Bebidas", variantGroups: [], imageData: "", cost: 13, price: 18, stock: 24 },
+      { id: uid(), name: "Pan dulce", sku: "PAN-001", category: "Panaderia", variantGroups: [], imageData: "", cost: 7, price: 12, stock: 3 },
+    ].map(normalizeProduct),
     sales: [],
     cancelledSales: [],
     quotes: [],
@@ -6556,8 +6581,8 @@ initRemoteState().finally(() => {
 const GOOGLE_DRIVE_POS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWRhR6Vd_tmNqYB70P9KjY2S_JZaa6i9jS4qqlUYPKG1diTly0OHwjp3STG9wNDxRtwA/exec";
 
 const SUPABASE_CONFIG = {
-  url: "https://ayouaplqvzpzlohgygrl.supabase.co",
-  key: "sb_publishable_K0E20i4l_IA7L7-v_B7REw_LsW6DuLR",
+  url: "https://bdepsmxeidsxqbirynbd.supabase.co",
+  key: "sb_publishable_xPXGbHLP2wpnxe3J4faTDA_swr9nLDI",
 };
 
 if (typeof supabaseRemote === "object" && supabaseRemote !== null) {

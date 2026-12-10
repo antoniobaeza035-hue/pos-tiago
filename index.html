@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS Tienda</title>
+    <link rel="stylesheet" href="styles.css?v=20261208-panel-ventas" />
+  </head>
+  <body class="login-required">
+    <section id="loginScreen" class="login-screen" aria-label="Inicio de sesion">
+      <form id="loginForm" class="login-card">
+        <div id="loginCompanyLogo" class="login-logo">P</div>
+        <h1>POS TIAGO</h1>
+        <input id="loginUser" name="user" autocomplete="username" placeholder="Usuario" />
+        <input id="loginPassword" name="password" autocomplete="current-password" type="password" placeholder="Contrasena" />
+        <button id="loginButton" class="login-button" type="submit">Iniciar sesion</button>
+        <p id="loginMessage" class="login-message" role="status"></p>
+      </form>
+    </section>
+    <aside class="sidebar">
+      <div class="brand">
+        <label class="brand-logo-upload" title="Cargar logotipo de empresa">
+          <span id="brandLogoPreview" class="brand-mark">P</span>
+          <input id="companyLogoInput" type="file" accept="image/*" />
+        </label>
+        <div>
+          <strong>POS Tienda</strong>
+          <small>Control diario</small>
+        </div>
+      </div>
+      <nav aria-label="Secciones">
+        <button class="nav-button active" data-view="ventas"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Ventas</span></button>
+        <button class="nav-button" data-view="cotizaciones"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg><span>Cotizaciones</span></button>
+        <button class="nav-button" data-view="pedidos"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M8 4h8M9 2h6v4H9z"/><path d="M6 4H4v18h16V4h-2M8 11h8M8 15h8"/></svg><span>Pedidos pendientes</span></button>
+        <button class="nav-button" data-view="tareas"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></svg><span>Tareas</span></button>
+        <button class="nav-button" data-view="inventario"><svg class="nav-icon" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Inventario</span></button>
+        <button class="nav-button" data-view="clientes"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Clientes</span></button>
+        <button class="nav-button" data-view="proveedores"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><span>Proveedores</span></button>
+        <button class="nav-button" data-view="gastos"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 6h18v14H3zM3 9h18"/><path d="M16 14h3"/><circle cx="7" cy="6" r="3"/></svg><span>Gastos</span></button>
+        <button class="nav-button" data-view="reportes"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reportes</span></button>
+        <button class="nav-button" data-view="usuarios"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 21a6 6 0 0 1 12 0M14 16a5 5 0 0 1 7 5"/></svg><span>Usuarios</span></button>
+      </nav>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Panel de tienda</h1>
+          <p>Ventas, inventario y gastos en un solo lugar.</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="activeUserBadge" class="active-user-badge"></span>
+          <button id="logoutButton" class="ghost-button hidden" type="button">Salir</button>
+          <button id="seedData" class="ghost-button" type="button">Cargar ejemplo</button>
+          <details id="posSync" class="pos-sync" hidden>
+            <summary><span id="posSyncBadge" role="status" aria-live="polite">Sin confirmación de Supabase</span></summary>
+            <div class="pos-sync-panel">
+              <p id="posSyncMessage" role="status"></p>
+              <ul id="posSyncEntries" aria-label="Estado de las operaciones"></ul>
+              <div class="pos-sync-actions">
+                <button id="posSyncRetry" class="ghost-button" type="button">Sincronizar ahora</button>
+                <button id="posSyncExport" class="ghost-button" type="button" hidden>Descargar respaldo de pendientes</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <p id="posPersistenceMessage" class="form-message error" role="alert" hidden></p>
+      <section id="ventas" class="view active">
+        <section class="panel shift-panel">
+          <div>
+            <h2>Turno de caja</h2>
+            <p id="shiftStatus" class="meta">Sin turno iniciado.</p>
+          </div>
+          <div class="shift-actions">
+            <button id="reportX" class="ghost-button hidden" type="button">Reporte X</button>
+            <button id="startShift" class="primary-button" type="button">Inicio de turno</button>
+          </div>
+        </section>
+
+        <div class="sale-workspace">
+          <div class="sale-workspace-main">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Datos de la venta</h2>
+              </div>
+              <form id="saleCustomerForm" class="sale-customer-form">
+                <select id="saleCustomerSelect" name="customer" aria-label="Cliente">
+                  <option value="">Cliente general</option>
+                </select>
+                <label class="inline-check">
+                  <input id="newSaleCustomerToggle" type="checkbox" />
+                  Cliente nuevo
+                </label>
+                <div id="newSaleCustomerFields" class="new-customer-fields hidden">
+                  <input name="newName" placeholder="Nombre" />
+                  <input name="newPhone" type="tel" placeholder="Numero de celular" />
+                  <input name="newEmail" type="email" placeholder="Correo" />
+                  <input name="newAddress" placeholder="Direccion de envio" />
+                </div>
+                <label class="delivery-date-field">
+                  <span>Fecha de entrega</span>
+                  <input name="deliveryDate" type="date" />
+                </label>
+                <textarea name="observations" placeholder="Observaciones del pedido"></textarea>
+                <p id="saleCustomerMessage" class="form-message" role="status"></p>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>Nueva venta</h2>
+              </div>
+              <div id="saleCategoryFilters" class="category-filters" aria-label="Filtros de categoria"></div>
+              <div class="product-search">
+                <input id="saleSearch" type="search" placeholder="Buscar producto..." />
+              </div>
+              <div id="saleProducts" class="product-list"></div>
+            </section>
+          </div>
+
+          <section class="panel checkout">
+            <div class="panel-header">
+              <div class="document-toggle" aria-label="Tipo de documento">
+                <button class="document-toggle-button active" type="button" data-document-type="ticket">Ticket</button>
+                <button class="document-toggle-button" type="button" data-document-type="quote">Cotizacion</button>
+              </div>
+              <button id="clearCart" class="icon-button" type="button" title="Limpiar ticket">×</button>
+            </div>
+            <div id="cartItems" class="cart-list empty">Sin productos agregados.</div>
+            <div class="totals">
+              <div><span>Articulos</span><strong id="cartQty">0</strong></div>
+              <div><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+            </div>
+            <button id="completeSale" class="primary-button" type="button">Cobrar venta</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="cotizaciones" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Cotizaciones</h2>
+          </div>
+          <div id="quoteList" class="quote-list"></div>
+        </section>
+      </section>
+
+      <section id="pedidos" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Pedidos pendientes</h2>
+            <input id="pendingOrderSearch" type="search" class="pending-order-search" placeholder="Buscar folio o cliente" aria-label="Buscar pedido por folio o cliente" />
+          </div>
+          <div id="pendingOrderList" class="pending-order-list"></div>
+        </section>
+      </section>
+
+      <section id="tareas" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Nueva tarea</h2>
+          </div>
+          <form id="taskForm" class="task-form">
+            <label class="task-description-field">
+              <span>Tarea</span>
+              <textarea name="description" placeholder="Escribe y detalla la tarea" required></textarea>
+            </label>
+            <label>
+              <span>Responsable</span>
+              <input name="responsible" type="text" placeholder="Nombre de la persona responsable" required />
+            </label>
+            <label>
+              <span>Fecha requerida</span>
+              <input name="dueDate" type="date" required />
+            </label>
+            <label class="task-check-field">
+              <input name="urgent" type="checkbox" />
+              <span>Urgente</span>
+            </label>
+            <button class="primary-button" type="submit">Guardar tarea</button>
+            <p id="taskFormMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Tareas pendientes</h2>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+      </section>
+
+      <section id="inventario" class="view">
+        <div class="inventory-actions">
+          <button id="showProductForm" class="primary-button" type="button">Nuevo producto</button>
+          <button id="showWarehouseForm" class="ghost-button" type="button">Ingresos a almacen</button>
+        </div>
+
+        <section id="productFormPanel" class="panel hidden">
+          <div class="panel-header">
+            <h2 id="productFormTitle">Agregar producto</h2>
+          </div>
+          <form id="productForm" class="form-grid">
+            <input name="name" placeholder="Nombre" required />
+            <input name="sku" placeholder="Codigo/SKU" required />
+            <input name="category" placeholder="Categoria" required />
+            <select name="itemType" required>
+              <option value="product">Producto</option>
+              <option value="service">Servicio</option>
+            </select>
+            <input name="image" type="file" accept="image/*" />
+            <input name="cost" type="number" min="0" step="0.01" placeholder="Costo opcional" />
+            <input name="price" type="number" min="0" step="0.01" placeholder="Precio" required />
+            <input name="stock" type="number" min="0" step="1" placeholder="Stock opcional sin variantes" />
+            <section class="volume-pricing-builder" aria-labelledby="volumePricingTitle">
+              <div class="volume-pricing-header">
+                <div>
+                  <h3 id="volumePricingTitle">Precios por volumen</h3>
+                  <p>El precio base aplica desde 1 pieza. Cada rango nuevo inicia en la cantidad indicada.</p>
+                </div>
+                <button id="addPriceTier" class="ghost-button add-price-tier-button" type="button" aria-label="Agregar rango de precio">+ Agregar rango</button>
+              </div>
+              <div class="price-tier-columns" aria-hidden="true">
+                <span>Desde (piezas)</span>
+                <span>Precio por pieza</span>
+                <span></span>
+              </div>
+              <div id="priceTiersList" class="price-tiers-list"></div>
+            </section>
+            <section class="variant-builder">
+              <div class="variant-builder-header">
+                <h3>Variantes del producto</h3>
+              </div>
+              <div class="variant-entry">
+                <input id="variantNameInput" type="text" placeholder="Nombre de variante, ej. Talla" />
+                <input id="variantOptionsInput" type="text" placeholder="Opciones, ej. S, M, L, XL" />
+                <button id="addVariantGroup" class="ghost-button" type="button">Agregar variante</button>
+              </div>
+              <div id="variantGroupsList" class="variant-groups-list"></div>
+              <div id="variantCombinations" class="variant-combinations"></div>
+            </section>
+            <div class="form-actions">
+              <button id="saveProductButton" class="primary-button" type="submit">Guardar producto</button>
+              <button id="cancelEditProduct" class="ghost-button hidden" type="button">Cancelar edicion</button>
+            </div>
+            <p id="productFormMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <section id="warehousePanel" class="panel hidden">
+          <div class="panel-header">
+            <h2>Ingresos a almacen</h2>
+          </div>
+          <form id="warehouseForm" class="warehouse-form">
+            <div class="warehouse-top-block">
+              <div class="warehouse-form-meta">
+                <div><span>Folio</span><strong id="warehouseFormFolio">0001</strong></div>
+                <div><span>Fecha</span><strong id="warehouseFormDate"></strong></div>
+              </div>
+              <div class="warehouse-header-fields">
+                <label>
+                  <span>Proveedor</span>
+                  <select id="warehouseSupplierSelect" name="supplier" required></select>
+                </label>
+                <label>
+                  <span>Elabora ingreso</span>
+                  <input id="warehousePreparedBy" name="preparedBy" type="text" placeholder="Nombre de quien elabora" />
+                </label>
+              </div>
+              <datalist id="warehouseProductOptions"></datalist>
+              <div class="warehouse-table-wrap">
+                <table class="warehouse-table">
+                  <thead>
+                    <tr>
+                      <th>Producto:</th>
+                      <th>Cantidad:</th>
+                      <th>Costo:</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="warehouseItemsTable"></tbody>
+                </table>
+              </div>
+              <div class="warehouse-entry-totals" aria-label="Totales del ingreso">
+                <span>Total</span>
+                <div aria-readonly="true">
+                  <strong id="warehousePiecesTotal">0</strong>
+                  <small>piezas</small>
+                </div>
+                <div aria-readonly="true">
+                  <strong id="warehouseCostTotal">$0.00</strong>
+                </div>
+              </div>
+              <label class="warehouse-expense-option">
+                <input name="registerExpense" type="checkbox" />
+                <span>
+                  <strong>Registrar también como gasto</strong>
+                  <small>Al activarlo, el total del ingreso aparecerá automáticamente en Gastos.</small>
+                </span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button id="addWarehouseRow" class="ghost-button" type="button">Agregar producto</button>
+              <button class="primary-button" type="submit">Registrar ingreso</button>
+            </div>
+            <p id="warehouseMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Inventario</h2>
+            <input id="inventorySearch" type="search" placeholder="Buscar..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Tipo</th>
+                  <th>SKU</th>
+                  <th>Categoria</th>
+                  <th>Variantes</th>
+                  <th>Costo</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTable"></tbody>
+            </table>
+          </div>
+          <div class="inventory-summary">
+            <article>
+              <span>Total invertido</span>
+              <strong id="inventoryCostTotal">$0.00</strong>
+            </article>
+            <article>
+              <span>Valor de venta</span>
+              <strong id="inventorySaleTotal">$0.00</strong>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section id="clientes" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 id="customerFormTitle">Nuevo cliente</h2>
+          </div>
+          <form id="customerForm" class="form-grid">
+            <input name="name" placeholder="Nombre" required />
+            <input name="phone" type="tel" placeholder="Numero de celular" />
+            <input name="email" type="email" placeholder="Correo" />
+            <input name="address" placeholder="Direccion de envio" />
+            <div class="form-actions">
+              <button id="saveCustomerButton" class="primary-button" type="submit">Guardar cliente</button>
+              <button id="cancelEditCustomer" class="ghost-button hidden" type="button">Cancelar edicion</button>
+            </div>
+            <p id="customerFormMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Clientes</h2>
+            <input id="customerSearch" type="search" placeholder="Buscar cliente..." />
+          </div>
+          <div id="customerList" class="customer-list"></div>
+        </section>
+      </section>
+
+      <section id="proveedores" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 id="supplierFormTitle">Nuevo proveedor</h2>
+          </div>
+          <form id="supplierForm" class="form-grid">
+            <input name="name" placeholder="Proveedor" required />
+            <input name="phone" type="tel" placeholder="Numero de contacto" />
+            <input name="email" type="email" placeholder="Correo" />
+            <input name="address" placeholder="Direccion" />
+            <textarea name="observations" placeholder="Observaciones"></textarea>
+            <div class="form-actions">
+              <button id="saveSupplierButton" class="primary-button" type="submit">Guardar proveedor</button>
+              <button id="cancelEditSupplier" class="ghost-button hidden" type="button">Cancelar edicion</button>
+            </div>
+            <p id="supplierFormMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Proveedores</h2>
+            <input id="supplierSearch" type="search" placeholder="Buscar proveedor..." />
+          </div>
+          <div id="supplierList" class="supplier-list"></div>
+        </section>
+      </section>
+
+      <section id="gastos" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 id="expenseFormTitle">Registrar gasto</h2>
+            <button id="addExpenseConcept" class="ghost-button" type="button">+ Agregar concepto</button>
+          </div>
+          <form id="expenseForm" class="form-grid">
+            <select id="expenseProviderSelect" name="providerId" required>
+              <option value="">Selecciona proveedor</option>
+            </select>
+            <select id="expenseCategorySelect" name="category" required>
+              <option>Compras</option>
+              <option>Renta</option>
+              <option>Servicios</option>
+              <option>Proveedor</option>
+              <option>Sueldos</option>
+              <option>Transporte</option>
+              <option>Otro</option>
+            </select>
+            <input name="amount" type="number" min="0" step="0.01" placeholder="Monto" required />
+            <input name="date" type="date" required />
+            <textarea name="observations" placeholder="Observaciones"></textarea>
+            <div class="form-actions">
+              <button id="saveExpenseButton" class="primary-button" type="submit">Guardar gasto</button>
+              <button id="cancelEditExpense" class="ghost-button hidden" type="button">Cancelar edicion</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-header expense-list-header">
+            <h2>Gastos recientes</h2>
+            <div class="expense-list-controls">
+              <label>
+                <span>Filtrar por concepto</span>
+                <select id="expenseConceptFilter">
+                  <option value="">Todos los conceptos</option>
+                </select>
+              </label>
+              <button id="openExpenseReportFromExpenses" class="primary-button" type="button">Generar reporte</button>
+            </div>
+          </div>
+          <div id="expenseListTotal" class="expense-list-total">Total mostrado: $0.00</div>
+          <div id="expenseList" class="expense-list"></div>
+        </section>
+      </section>
+
+      <section id="reportes" class="view">
+        <div class="summary-grid reports">
+          <article data-report-card="shifts">
+            <strong>Historial de turnos</strong>
+          </article>
+          <article data-report-card="today-sales">
+            <strong>Ventas de hoy</strong>
+          </article>
+          <article data-report-card="sales-history">
+            <strong>Historial de ventas</strong>
+          </article>
+          <article data-report-card="warehouse">
+            <strong>Ingresos a almacen</strong>
+          </article>
+          <article data-report-card="expenses">
+            <strong>Gastos</strong>
+          </article>
+          <article data-report-card="cxc">
+            <strong>C X C</strong>
+          </article>
+          <article data-report-card="results">
+            <strong>Estado de resultados</strong>
+          </article>
+          <article data-report-card="stock">
+            <strong>Stock</strong>
+          </article>
+        </div>
+        <section class="panel">
+          <div class="panel-header">
+            <h2 id="reportMovementsTitle">Movimientos de ventas</h2>
+          </div>
+          <div id="reportMovementsList" class="history-list"></div>
+        </section>
+      </section>
+
+      <section id="usuarios" class="view">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Usuarios</h2>
+          </div>
+          <form id="userForm" class="form-grid">
+            <input name="name" placeholder="Nombre del usuario" required />
+            <select name="role" required>
+              <option value="manager">Gerente</option>
+              <option value="seller">Vendedor</option>
+            </select>
+            <input name="password" type="password" placeholder="Contrasena" required />
+            <button class="primary-button" type="submit">Guardar usuario</button>
+            <p id="userFormMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Usuarios registrados</h2>
+          </div>
+          <div id="userList" class="user-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2>WhatsApp de producción</h2>
+          </div>
+          <p class="meta">Números que reciben el mensaje de producción por WhatsApp desde la ficha del pedido. Solo un gerente puede agregar o eliminar números.</p>
+          <form id="productionContactForm" class="form-grid">
+            <input name="name" placeholder="Nombre del responsable" required />
+            <input name="phone" placeholder="Número de WhatsApp (10 dígitos)" required />
+            <button class="primary-button" type="submit">Agregar número</button>
+            <p id="productionContactMessage" class="form-message" role="status"></p>
+          </form>
+          <div id="productionContactList" class="user-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="variantModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="variantModalTitle">
+      <div class="modal-panel">
+        <div class="panel-header">
+          <h2 id="variantModalTitle">Seleccionar variantes</h2>
+          <button id="closeVariantModal" class="icon-button" type="button" title="Cerrar">x</button>
+        </div>
+        <div id="variantModalBody" class="variant-modal-body"></div>
+        <label class="variant-select-row">
+          <span>Cantidad de piezas</span>
+          <input id="variantQty" type="number" min="1" step="1" value="1" />
+        </label>
+        <button id="confirmVariantSelection" class="primary-button" type="button">Agregar al ticket</button>
+      </div>
+    </div>
+
+    <div id="paymentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+      <div class="modal-panel payment-panel">
+        <div class="panel-header">
+          <h2 id="paymentModalTitle">Cobrar venta</h2>
+          <button id="closePaymentModal" class="icon-button" type="button" title="Cerrar">x</button>
+        </div>
+        <div class="payment-summary">
+          <div><span>Total venta</span><strong id="paymentTotal">$0.00</strong></div>
+          <div><span>Saldo</span><strong id="paymentBalance">$0.00</strong></div>
+        </div>
+        <form id="paymentForm" class="payment-form">
+          <label>
+            <span>Efectivo</span>
+            <input name="cash" type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <label>
+            <span>Tarjeta</span>
+            <input name="card" type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <p id="paymentMessage" class="form-message" role="status"></p>
+          <button id="confirmSale" class="primary-button" type="submit">Confirmar venta</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="orderProductionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderProductionTitle">
+      <div class="modal-panel order-production-panel">
+        <div class="order-production-toolbar order-screen-only">
+          <button id="closeOrderProduction" class="ghost-button" type="button">Volver a pedidos</button>
+          <div>
+            <button id="openOrderTicket" class="ghost-button" type="button">Ver ticket</button>
+            <button id="printOrderProduction" class="primary-button" type="button">Imprimir ficha</button>
+            <button id="showOrderAddition" class="primary-button" type="button" aria-expanded="false" aria-controls="orderAdditionForm">+ Agregar piezas</button>
+          </div>
+        </div>
+        <article id="orderProductionSheet"></article>
+        <section class="order-add-section order-screen-only" aria-labelledby="orderAddHeading">
+          <div id="orderAdditionHeadingRow" class="order-section-heading hidden">
+            <h3 id="orderAddHeading">Ampliar pedido</h3>
+          </div>
+          <form id="orderAdditionForm" class="hidden">
+            <label class="order-add-product"><span>Producto</span><select name="product" required></select></label>
+            <div id="orderAdditionVariants" class="order-add-variants"></div>
+            <label><span>Piezas adicionales</span><input name="quantity" type="number" min="1" step="1" value="1" required /></label>
+            <label><span>Precio por pieza</span><input name="price" type="number" min="0.01" step="0.01" required /></label>
+            <div id="orderAdditionTotals" class="order-add-totals" aria-live="polite"></div>
+            <div class="order-add-actions">
+              <button class="primary-button" type="submit">Guardar ampliación</button>
+              <button id="cancelOrderAddition" class="ghost-button" type="button">Cancelar</button>
+            </div>
+          </form>
+          <p id="orderAdditionMessage" class="form-message" role="status"></p>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="orderDeliveryDialog" aria-labelledby="orderDeliveryTitle" class="modal-panel order-edit-dialog">
+      <form id="orderDeliveryForm">
+        <h2 id="orderDeliveryTitle">Cambiar fecha de entrega</h2>
+        <p id="orderDeliveryContext" class="meta"></p>
+        <label for="orderDeliveryDate">Fecha de entrega</label>
+        <input id="orderDeliveryDate" name="deliveryDate" type="date" required />
+        <p id="orderDeliveryMessage" class="form-message error" role="status"></p>
+        <div class="modal-actions">
+          <button class="primary-button" type="submit">Guardar fecha</button>
+          <button id="cancelOrderDelivery" class="ghost-button" type="button">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="orderDesignDialog" aria-labelledby="orderDesignTitle" class="modal-panel order-edit-dialog">
+      <form id="orderDesignForm">
+        <h2 id="orderDesignTitle">Cambiar nombre del diseño</h2>
+        <label for="orderDesignName">Nombre del diseño</label>
+        <input id="orderDesignName" name="designName" type="text" maxlength="80" required />
+        <p id="orderDesignMessage" class="form-message error" role="status"></p>
+        <div class="modal-actions">
+          <button class="primary-button" type="submit">Guardar nombre</button>
+          <button id="cancelOrderDesign" class="ghost-button" type="button">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+      <div class="modal-panel receipt-panel">
+        <div id="receiptPrintArea">
+          <p id="posReceiptSync" class="pos-receipt-sync" hidden></p>
+          <div class="receipt-brand-header">
+            <div class="receipt-logo-box">Logotipo</div>
+          </div>
+          <div class="receipt-header">
+            <h2 id="receiptModalTitle">Ticket de venta</h2>
+            <span id="receiptDate"></span>
+            <span id="receiptSeller"></span>
+          </div>
+          <div id="receiptCustomer" class="receipt-customer"></div>
+          <div class="receipt-company-contact">
+            <strong>C.24 215A, Fracc. Brisas, 97145 Mérida, Yuc.</strong>
+            <strong>WhatsApp 9991 89 51 98</strong>
+          </div>
+          <div id="receiptItems" class="receipt-items"></div>
+          <div id="receiptDelivery" class="receipt-note-block hidden"></div>
+          <div id="receiptObservations" class="receipt-observations hidden"></div>
+          <div class="receipt-summary">
+            <div class="receipt-summary-row receipt-summary-total">
+              <span>Total</span>
+              <strong id="receiptTotal">$0.00</strong>
+            </div>
+            <div id="receiptPaidRow" class="receipt-summary-row hidden">
+              <span>Abono del cliente</span>
+              <strong id="receiptPaid">$0.00</strong>
+            </div>
+            <div id="receiptBalanceRow" class="receipt-summary-row hidden">
+              <span>Saldo</span>
+              <strong id="receiptBalance">$0.00</strong>
+            </div>
+          </div>
+          <div class="receipt-footer">
+            <strong>¡Gracias por comprar con nosotros!</strong>
+            <span>Dudas, quejas o sugerencias en:</span>
+            <strong>tiagomid@outlook.com</strong>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <button id="createSaleFromQuote" class="primary-button hidden" type="button">Generar venta</button>
+          <button id="printReceipt" class="primary-button" type="button">Imprimir</button>
+          <button id="closeReceiptModal" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="customerPaymentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerPaymentTitle">
+      <div class="modal-panel customer-payment-panel">
+        <div class="panel-header">
+          <h2 id="customerPaymentTitle">Nota por cobrar</h2>
+          <button id="closeCustomerPaymentModal" class="icon-button" type="button" title="Cerrar">x</button>
+        </div>
+        <div id="customerPaymentInfo" class="customer-payment-heading"></div>
+        <div id="customerPaymentNote" class="customer-payment-note"></div>
+        <div class="customer-payment-actions">
+          <div id="customerPaymentModeSelector" class="customer-payment-mode-selector">
+            <div>
+              <span class="eyebrow">Opciones de pago</span>
+              <strong>¿Qué deseas registrar?</strong>
+            </div>
+            <div class="customer-payment-mode-buttons">
+              <button id="customerPaymentSettle" class="ghost-button" type="button">Saldar nota</button>
+              <button id="customerPaymentPartial" class="ghost-button" type="button">Registrar abono</button>
+            </div>
+          </div>
+          <p id="customerPaymentModeMessage" class="customer-payment-mode-message"></p>
+          <div class="payment-summary customer-payment-balance">
+            <div><span>Saldo pendiente</span><strong id="customerPaymentTotal">$0.00</strong></div>
+          </div>
+          <form id="customerPaymentForm" class="payment-form">
+            <label>
+              <span>Efectivo</span>
+              <input name="cash" type="number" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              <span>Tarjeta</span>
+              <input name="card" type="number" min="0" step="0.01" placeholder="0.00" />
+            </label>
+            <p id="customerPaymentMessage" class="form-message" role="status"></p>
+            <button id="confirmCustomerPayment" class="primary-button" type="submit">Confirmar abono</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="customerPaymentReceiptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerPaymentReceiptTitle">
+      <div class="modal-panel receipt-panel">
+        <div id="customerPaymentReceiptPrintArea">
+          <div class="receipt-header">
+            <h2 id="customerPaymentReceiptTitle">Comprobante de abono</h2>
+            <span id="customerPaymentReceiptDate"></span>
+          </div>
+          <div id="customerPaymentReceiptBody" class="receipt-items"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printCustomerPaymentReceipt" class="primary-button" type="button">Imprimir</button>
+          <button id="closeCustomerPaymentReceipt" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="warehouseReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="warehouseReportTitle">
+      <div class="modal-panel receipt-panel warehouse-report-panel">
+        <div id="warehouseReportPrintArea">
+          <div class="warehouse-report-brand">
+            <span class="brand-mark">P</span>
+            <div>
+              <h2 id="warehouseReportTitle">Ingreso a almacen</h2>
+              <span>POS Tienda</span>
+            </div>
+          </div>
+          <div class="receipt-items">
+            <div class="receipt-line">
+              <span>Folio</span>
+              <strong id="warehouseReportFolio"></strong>
+            </div>
+            <div class="receipt-line">
+              <span>Proveedor</span>
+              <strong id="warehouseReportSupplier"></strong>
+            </div>
+            <div class="receipt-line">
+              <span>Elabora</span>
+              <strong id="warehouseReportPreparedBy"></strong>
+            </div>
+            <div class="receipt-line">
+              <span>Fecha</span>
+              <strong id="warehouseReportDate"></strong>
+            </div>
+            <div class="receipt-line">
+              <span>Registrar gasto</span>
+              <strong id="warehouseReportExpense"></strong>
+            </div>
+          </div>
+          <div id="warehouseReportItems" class="receipt-items"></div>
+          <div class="receipt-total">
+            <span>Total costo</span>
+            <strong id="warehouseReportTotal">$0.00</strong>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printSaveWarehouseReport" class="primary-button" type="button">Imprimir / guardar</button>
+          <button id="closeSaveWarehouseReport" class="ghost-button" type="button">Cerrar / guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="warehouseEntryDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="warehouseEntryDetailTitle">
+      <div class="modal-panel letter-report-panel">
+        <div id="warehouseEntryDetailPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="warehouseEntryDetailTitle">Ingreso a almacen</h2>
+              <p id="warehouseEntryDetailMeta"></p>
+            </div>
+          </div>
+          <div id="warehouseEntryDetailItems" class="letter-report-table"></div>
+          <div id="warehouseEntryDetailTotals" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printWarehouseEntryDetail" class="primary-button" type="button">Imprimir</button>
+          <button id="closeWarehouseEntryDetail" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shiftDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shiftDetailTitle">
+      <div class="modal-panel letter-report-panel shift-letter-panel">
+        <div id="shiftDetailPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="shiftDetailTitle">Reporte de turno</h2>
+              <p id="shiftDetailMeta"></p>
+            </div>
+          </div>
+          <div id="shiftDetailItems" class="letter-report-table"></div>
+          <div id="shiftDetailTotals" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printShiftDetail" class="primary-button" type="button">Imprimir</button>
+          <button id="closeShiftDetail" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shiftXReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shiftXReportTitle">
+      <div class="modal-panel receipt-panel shift-x-ticket-panel">
+        <div id="shiftXReportPrintArea">
+          <div class="receipt-brand-header">
+            <div class="receipt-logo-box">Logotipo</div>
+          </div>
+          <div class="shift-x-ticket-header">
+            <h2 id="shiftXReportTitle">CORTE X</h2>
+            <div id="shiftXReportMeta"></div>
+          </div>
+          <div id="shiftXReportItems" class="shift-x-ticket-items"></div>
+          <div id="shiftXReportTotals" class="shift-x-ticket-totals"></div>
+          <div class="shift-x-approval">
+            <strong>REVISADO Y VERIFICADO POR:</strong>
+            <span class="shift-x-signature-line"></span>
+            <small>Nombre y firma</small>
+          </div>
+          <div class="receipt-footer shift-x-company-footer">
+            <strong>TIAGO</strong>
+            <span>C.24 215A, Fracc. Brisas, 97145 Mérida, Yuc.</span>
+            <span>WhatsApp 9991 89 51 98</span>
+            <strong>tiagomid@outlook.com</strong>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printShiftXReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeShiftXReport" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="expenseReportRangeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="expenseReportRangeTitle">
+      <div class="modal-panel payment-panel">
+        <div class="panel-header">
+          <h2 id="expenseReportRangeTitle">Generar reporte de gastos</h2>
+          <button id="closeExpenseReportRange" class="icon-button" type="button" title="Cerrar">x</button>
+        </div>
+        <form id="expenseReportRangeForm" class="payment-form">
+          <label>
+            <span>Fecha inicial</span>
+            <input id="expenseReportStart" name="start" type="date" />
+          </label>
+          <label>
+            <span>Fecha final</span>
+            <input id="expenseReportEnd" name="end" type="date" />
+          </label>
+          <label>
+            <span>Concepto</span>
+            <select id="expenseReportConcept" name="category">
+              <option value="">Todos los conceptos</option>
+            </select>
+          </label>
+          <p class="form-help">Puedes usar un rango de fechas, un concepto o combinar ambos criterios.</p>
+          <p id="expenseReportRangeMessage" class="form-message" role="status"></p>
+          <button class="primary-button" type="submit">Generar reporte</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="expenseReportDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="expenseReportDetailTitle">
+      <div class="modal-panel letter-report-panel expense-letter-panel">
+        <div id="expenseReportDetailPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="expenseReportDetailTitle">REPORTE DE GASTOS</h2>
+              <p id="expenseReportMeta"></p>
+            </div>
+          </div>
+          <div id="expenseReportItems" class="letter-report-table"></div>
+          <div id="expenseReportTotal" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printExpenseReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeExpenseReportDetail" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="salesHistoryReportRangeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="salesHistoryReportRangeTitle">
+      <div class="modal-panel payment-panel">
+        <div class="panel-header">
+          <h2 id="salesHistoryReportRangeTitle">Generar reporte de ventas</h2>
+          <button id="closeSalesHistoryReportRange" class="icon-button" type="button" title="Cerrar">x</button>
+        </div>
+        <form id="salesHistoryReportRangeForm" class="payment-form">
+          <label>
+            <span>Generar por</span>
+            <select id="salesHistoryReportMode" name="mode">
+              <option value="folio">Rango de folios</option>
+              <option value="date">Rango de fechas</option>
+            </select>
+          </label>
+          <div id="salesHistoryFolioFields" class="sales-history-filter-fields">
+            <label>
+              <span>Folio inicial</span>
+              <input id="salesHistoryFolioStart" name="folioStart" type="number" min="1" step="1" />
+            </label>
+            <label>
+              <span>Folio final</span>
+              <input id="salesHistoryFolioEnd" name="folioEnd" type="number" min="1" step="1" />
+            </label>
+          </div>
+          <div id="salesHistoryDateFields" class="sales-history-filter-fields hidden">
+            <label>
+              <span>Fecha inicial</span>
+              <input id="salesHistoryDateStart" name="dateStart" type="date" />
+            </label>
+            <label>
+              <span>Fecha final</span>
+              <input id="salesHistoryDateEnd" name="dateEnd" type="date" />
+            </label>
+          </div>
+          <p id="salesHistoryReportRangeMessage" class="form-message" role="status"></p>
+          <button class="primary-button" type="submit">Generar reporte</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="salesHistoryReportDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="salesHistoryReportDetailTitle">
+      <div class="modal-panel letter-report-panel sales-history-letter-panel">
+        <div id="salesHistoryReportPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="salesHistoryReportDetailTitle">HISTORIAL DE VENTAS</h2>
+              <p id="salesHistoryReportMeta"></p>
+            </div>
+          </div>
+          <div id="salesHistoryReportItems" class="letter-report-table"></div>
+          <div id="salesHistoryReportTotal" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printSalesHistoryReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeSalesHistoryReportDetail" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cxcReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cxcReportTitle">
+      <div class="modal-panel letter-report-panel cxc-letter-panel">
+        <div id="cxcReportPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="cxcReportTitle">REPORTE DE CLIENTES POR COBRAR</h2>
+              <p id="cxcReportMeta"></p>
+            </div>
+          </div>
+          <div id="cxcReportItems" class="letter-report-table"></div>
+          <div id="cxcReportTotal" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printCxcReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeCxcReport" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultsReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultsReportTitle">
+      <div class="modal-panel letter-report-panel results-letter-panel">
+        <div id="resultsReportPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="resultsReportTitle">BALANCE DEL MES</h2>
+              <p id="resultsReportMeta"></p>
+            </div>
+          </div>
+          <div id="resultsReportItems" class="letter-report-table"></div>
+          <div id="resultsReportTotals" class="letter-report-totals results-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printResultsReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeResultsReport" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stockReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stockReportTitle">
+      <div class="modal-panel letter-report-panel stock-letter-panel">
+        <div id="stockReportPrintArea">
+          <div class="letter-report-header">
+            <div class="report-logo-box">Logotipo</div>
+            <div>
+              <h2 id="stockReportTitle">REPORTE DE STOCK</h2>
+              <p id="stockReportMeta"></p>
+            </div>
+          </div>
+          <div id="stockReportItems" class="letter-report-table"></div>
+          <div id="stockReportTotal" class="letter-report-totals"></div>
+        </div>
+        <div class="receipt-actions">
+          <button id="printStockReport" class="primary-button" type="button">Imprimir</button>
+          <button id="closeStockReport" class="ghost-button" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="actionConfirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle">
+      <div class="modal-panel action-confirm-panel">
+        <div>
+          <p class="eyebrow">Confirmación</p>
+          <h2 id="actionConfirmTitle">Confirmar acción</h2>
+          <p id="actionConfirmMessage" class="meta"></p>
+        </div>
+        <div class="modal-actions">
+          <button id="actionConfirmAccept" class="primary-button" type="button">Guardar</button>
+          <button id="actionConfirmCancel" class="ghost-button" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shiftPasswordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shiftPasswordTitle">
+      <form id="shiftPasswordForm" class="modal-panel payment-panel shift-password-panel">
+        <div>
+          <p class="eyebrow">Accion protegida</p>
+          <h2 id="shiftPasswordTitle">Clave del usuario activo</h2>
+          <p id="shiftPasswordMessage" class="meta"></p>
+        </div>
+        <label>
+          <span>Clave del usuario activo</span>
+          <input id="shiftPasswordInput" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p id="shiftPasswordError" class="form-message" role="status"></p>
+        <div class="modal-actions">
+          <button id="shiftPasswordSubmit" class="primary-button" type="submit">Confirmar</button>
+          <button id="cancelShiftPassword" class="ghost-button" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="changePasswordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+      <form id="changePasswordForm" class="modal-panel change-password-panel">
+        <div>
+          <p class="eyebrow">Seguridad de usuario</p>
+          <h2 id="changePasswordTitle">Cambiar contraseña</h2>
+          <p id="changePasswordUser" class="meta"></p>
+        </div>
+        <label>
+          <span>Contraseña anterior</span>
+          <input id="changePasswordCurrent" name="currentPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <label>
+          <span>Contraseña nueva</span>
+          <input id="changePasswordNew" name="newPassword" type="password" autocomplete="new-password" minlength="4" required />
+        </label>
+        <label>
+          <span>Confirmar contraseña nueva</span>
+          <input id="changePasswordConfirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="4" required />
+        </label>
+        <p id="changePasswordMessage" class="form-message" role="status"></p>
+        <div class="modal-actions">
+          <button class="primary-button" type="submit">Guardar contraseña</button>
+          <button id="cancelChangePassword" class="ghost-button" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="xlsx-0.20.3.full.min.js"></script>
+    <script src="pos-sync.js?v=20261208-ficha"></script>
+    <script src="pos-staff.js?v=20261208-ficha"></script>
+    <script src="order-roster.js?v=20261208-tallas-infantiles"></script>
+    <script src="order-production.js?v=20261208-ficha"></script>
+    <script src="app.js?v=20261208-ficha"></script>
+  </body>
+</html>

@@ -6483,34 +6483,9 @@ els.seedData.addEventListener("click", async () => {
   const savedLogo = state.warehouseLogoData;
   const savedExpenseConcepts = cloneData(state.expenseConcepts || []);
   state = {
-    products: [
-      {
-        id: uid(),
-        name: "Playera deportiva",
-        sku: "ROPA-001",
-        category: "Ropa",
-        variantGroups: [
-          { id: uid(), name: "Talla", options: ["S", "M", "L", "XL", "XXL"] },
-          { id: uid(), name: "Color", options: ["Blanca", "Negra", "Azul"] },
-        ],
-        variantItems: makeVariantCombinations([
-          { name: "Talla", options: ["S", "M", "L", "XL", "XXL"] },
-          { name: "Color", options: ["Blanca", "Negra", "Azul"] },
-        ]).map((selections, index) => ({
-          id: uid(),
-          key: comboKeyFromSelections(selections),
-          selections,
-          sku: makeDefaultSku("ROPA-001", selections, index),
-          stock: 2,
-        })),
-        imageData: "",
-        cost: 80,
-        price: 150,
-        stock: null,
-      },
-      { id: uid(), name: "Coca-Cola 600 ml", sku: "BEB-001", category: "Bebidas", variantGroups: [], imageData: "", cost: 13, price: 18, stock: 24 },
-      { id: uid(), name: "Pan dulce", sku: "PAN-001", category: "Panaderia", variantGroups: [], imageData: "", cost: 7, price: 12, stock: 3 },
-    ].map(normalizeProduct),
+    // Sin productos de ejemplo: Tiago agrega su inventario después del
+    // conteo físico (cambio 9 dic 2026, a pedido de Antoni).
+    products: [],
     sales: [],
     cancelledSales: [],
     quotes: [],

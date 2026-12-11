@@ -1,8 +1,8 @@
 const storeKey = "pos-tienda-v1";
 
 const supabaseRemote = {
-  url: "https://bdepsmxeidsxqbirynbd.supabase.co",
-  key: "sb_publishable_xPXGbHLP2wpnxe3J4faTDA_swr9nLDI",
+  url: "https://ayouaplqvzpzlohgygrl.supabase.co",
+  key: "sb_publishable_K0E20i4l_IA7L7-v_B7REw_LsW6DuLR",
   table: "pos_app_state",
   rowId: "main",
 };
@@ -6556,8 +6556,8 @@ initRemoteState().finally(() => {
 const GOOGLE_DRIVE_POS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWRhR6Vd_tmNqYB70P9KjY2S_JZaa6i9jS4qqlUYPKG1diTly0OHwjp3STG9wNDxRtwA/exec";
 
 const SUPABASE_CONFIG = {
-  url: "https://bdepsmxeidsxqbirynbd.supabase.co",
-  key: "sb_publishable_xPXGbHLP2wpnxe3J4faTDA_swr9nLDI",
+  url: "https://ayouaplqvzpzlohgygrl.supabase.co",
+  key: "sb_publishable_K0E20i4l_IA7L7-v_B7REw_LsW6DuLR",
 };
 
 if (typeof supabaseRemote === "object" && supabaseRemote !== null) {
